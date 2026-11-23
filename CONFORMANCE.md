@@ -54,8 +54,10 @@ removed the input-size ceiling) whose nesting depth is `≤ MAX_JSON_DEPTH`:
    stages.
 4. **Invariance under canonicalisation (CD-I01).** Inputs that
    differ only in (i) JSON key ordering, (ii) JSON whitespace, or
-   (iii) Unicode normalisation form (NFC vs NFD vs NFKC vs NFKD)
-   yield the same κ-label.
+   (iii) Unicode canonical equivalence (NFC vs NFD) yield the same
+   κ-label. Only NFC is applied: compatibility equivalents (NFKC /
+   NFKD, for example `ﬁ` U+FB01 vs `fi`, or full-width `１２３` vs
+   ASCII `123`) are not folded and yield distinct κ-labels (CD-I01d).
 5. **Sensitivity (CD-S01).** Distinct canonical-form byte sequences
    yield distinct κ-labels with probability ≥ `1 − 2^{-128}` over any
    fixed N ≤ `2^64` collision-resistance window (the BLAKE3 security
@@ -201,7 +203,7 @@ form is unchanged and only the default axis moved.
 | CD-I01a  | Key-order invariance: `{"a":1,"b":2}` ≡ `{"b":2,"a":1}` under `address`                  | `tests::byte_identity::pipeline_key_order_invariant`                       |
 | CD-I01b  | Whitespace invariance: `{"foo": "bar"}` ≡ `{"foo":"bar"}` under `address`                | `tests::conformance::whitespace_invariance`                                |
 | CD-I01c  | NFC invariance: composed `caf\u{E9}` ≡ decomposed `cafe\u{301}` under `address`          | `tests::byte_identity::pipeline_nfc_invariant`                             |
-| CD-I01d  | NFKC equivalence: full-width digits ≡ ASCII digits under `address` (NFKC compatibility)   | `tests::conformance::nfkc_compatibility_class_holds` (informational)       |
+| CD-I01d  | NFKC non-equivalence: full-width digits ≢ ASCII digits under `address` (compatibility forms are not folded) | `tests::conformance::nfkc_compatibility_class_holds` (informational)       |
 | CD-S01a  | Single-byte mutation changes the κ-label                                                  | `tests::byte_identity::pipeline_distinct_inputs_yield_distinct_addresses`  |
 | CD-S01b  | Avalanche: mutating one byte of the canonical form changes ≥ 100 of the 256 digest bits   | `tests::conformance::single_byte_avalanche_balanced`                       |
 | CD-W01   | Every emitted κ-label is 71 ASCII bytes, begins `"blake3:"`, hex is lowercase             | `tests::byte_identity::pipeline_address_is_seventy_one_ascii_bytes`        |
