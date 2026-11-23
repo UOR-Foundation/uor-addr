@@ -1,0 +1,55 @@
+# TEMPORARY: one-shot, owner-controlled Cargo.lock regeneration.
+# This workflow is never proposed for main. Remove after the result is verified.
+name: regenerate-url-lock-once
+on:
+  push:
+    branches:
+      - security/regen-url-lock-20261123
+    paths:
+      - .github/workflows/regen-url-lock-once.yml
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    if: github.repository == 'UOR-Foundation/uor-addr' && github.ref == 'refs/heads/security/regen-url-lock-20261123' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout precreated remediation branch (never a PR head)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: security/url-lock-rustsec-0592-20261123
+          fetch-depth: 1
+          persist-credentials: true
+      - name: Regenerate only the vulnerable dependency from Cargo registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo --version
+          cargo update -p url --precise 2.5.9
+          cargo metadata --locked --format-version 1 --no-deps >/dev/null
+          test "$(git diff --name-only)" = "Cargo.lock"
+          python3 - <<'PY'
+          import tomllib
+          with open("Cargo.lock", "rb") as f:
+              packages = tomllib.load(f)["package"]
+          versions = {}
+          for pkg in packages:
+              versions.setdefault(pkg["name"], []).append(pkg["version"])
+          assert versions.get("url") == ["2.5.9"], versions.get("url")
+          assert "0.103.17" in versions.get("rustls-webpki", []), versions.get("rustls-webpki")
+          assert "1.0.12" in versions.get("webpki-roots", []), versions.get("webpki-roots")
+          print("Cargo-generated security lock: url=2.5.9; previous rustls/webpki remediations retained")
+          PY
+          git diff --stat -- Cargo.lock
+      - name: Commit generated lock to isolated remediation branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- Cargo.lock
+          git commit -m "fix(deps): upgrade url for RUSTSEC-2026-0592"
+          git push origin HEAD:refs/heads/security/url-lock-rustsec-0592-20261123
