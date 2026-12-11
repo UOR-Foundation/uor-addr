@@ -1,6 +1,6 @@
-![UOR-ADDR provisional banner: deterministic content addressing, placeholder not approved](assets/readme-banner-PLACEHOLDER.png)
+![UOR-ADDR: Content-based addressing](assets/readme-banner.webp)
 
-*Illustrative placeholder artwork, pending UOR Foundation brand review.*
+[PNG banner fallback](assets/readme-banner.png)
 
 # uor-addr
 
@@ -180,13 +180,17 @@ WIT Component Model `list<u8>` → `Vec<u8>`).
 
 ## Project status
 
-- 361 tests pass across 22 test binaries; every realization has a
+The following counts describe the previously recorded verification baseline;
+see the [CI results](https://github.com/UOR-Foundation/uor-addr/actions/workflows/ci.yml)
+for current revision-specific results.
+
+- 361 tests passed across 22 test binaries; every realization has a
   published-spec conformance suite, plus 19,074 vectors × 5 identities
   from UCD 15.1.0 `NormalizationTest.txt` exercising the in-crate NFC
   normalizer.
 - 20 runnable examples (`just examples`), including content-addressed
   GGUF/ONNX model registry + provenance and κ-label composition.
-- `#![forbid(unsafe_code)]` for the core crate; `no_std` by default,
+- `#![forbid(unsafe_code)]` for the core crate; `no_std`-compatible with default features disabled,
   with the ring/sexp/asn1/codemodule realizations `no_alloc` (verified
   by `cargo build --no-default-features --target thumbv7em-none-eabihf`).
 - C ABI bindings + WASM Component Model bindings ship under
