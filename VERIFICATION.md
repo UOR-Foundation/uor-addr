@@ -254,3 +254,8 @@ theorems (`UorAddr.Gguf.Theorems`, `UorAddr.Onnx.Theorems`):
 builds nothing, and `lake build UorAddr` currently fails in
 `HexEncoding.lean` and `NfcIdempotence.lean`; these theorems are stated,
 not yet checked by CI.
+
+
+## Governance structure qualification
+
+The committed-document check is integrated in the existing CI formatting job. It verifies structural hygiene at the actual tested revision, not semantic compliance or product acceptance. Preserve every existing V&V axis and the applicable release and provider gates. Bind actual results to exact revisions; do not fabricate approvals or Qortara evidence.
